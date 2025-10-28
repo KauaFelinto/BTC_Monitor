@@ -1,4 +1,4 @@
-# LN-monitor
+# BTC-monitor
 
 Descrição
 ---------
