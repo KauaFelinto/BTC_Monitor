@@ -1,0 +1,10 @@
+body{font-family:Arial,Helvetica,sans-serif;background:#0f1724;color:#e6eef8;margin:0;padding:20px}
+.container{max-width:900px;margin:0 auto}
+.row{display:flex;justify-content:space-between;align-items:center}
+.price{font-size:28px;font-weight:700}
+.time{font-size:12px;opacity:0.8}
+.target-box{display:flex;flex-direction:column;align-items:flex-end}
+.target-box input{width:140px;padding:6px;margin-top:6px}
+.alert-indicator{margin-top:14px;padding:10px;border-radius:6px;display:inline-block;background:rgba(255,255,255,0.04)}
+.alert-indicator.active{background:rgba(255,0,0,0.12);color:#fff}
+canvas{background:#071026;border-radius:6px;margin-top:14px;padding:10px}

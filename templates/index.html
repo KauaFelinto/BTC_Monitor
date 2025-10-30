@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>BTC Monitor</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>BTC/USDT — Monitor</h1>
+
+    <div class="row">
+      <div>
+        <div id="price" class="price">Carregando...</div>
+        <div id="time" class="time"></div>
+      </div>
+      <div class="target-box">
+        <label>Preço alvo (USD)</label>
+        <input id="targetInput" type="number" step="0.01" />
+        <button id="setTargetBtn">Definir</button>
+      </div>
+    </div>
+
+    <canvas id="chart" height="160"></canvas>
+
+    <div id="alertIndicator" class="alert-indicator">—</div>
+  </div>
+
+  <audio id="beep" src="/static/mixkit-game.wav" preload="auto"></audio>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
