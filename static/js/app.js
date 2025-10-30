@@ -4,6 +4,7 @@ const targetInput = document.getElementById('targetInput');
 const setTargetBtn = document.getElementById('setTargetBtn');
 const alertIndicator = document.getElementById('alertIndicator');
 const beepAudio = document.getElementById('beep');
+const periodSelect = document.getElementById('periodSelect');
 
 let chart;
 let target = null;
@@ -29,7 +30,8 @@ async function fetchPrice() {
 
 async function fetchHistoryAndRender() {
   try {
-    const res = await fetch('/api/history');
+    const p = periodSelect ? periodSelect.value : '24h';
+    const res = await fetch(`/api/history?period=${encodeURIComponent(p)}`);
     const j = await res.json();
     const ctx = document.getElementById('chart').getContext('2d');
     if (!chart) {
@@ -47,12 +49,39 @@ async function fetchHistoryAndRender() {
         },
         options: {
           animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            tooltip: { enabled: true, mode: 'index', intersect: false }
+          },
           scales: {
             x: { display: true },
             y: { beginAtZero: false }
           }
         }
       });
+      // show hover info in a separate DOM element when moving over the chart
+      try {
+        const canvas = ctx.canvas;
+        canvas.addEventListener('mousemove', (evt) => {
+          const points = chart.getElementsAtEventForMode(evt, 'nearest', {intersect: false}, false);
+          const hoverInfo = document.getElementById('hoverInfo');
+          if (points && points.length) {
+            const p = points[0];
+            const label = chart.data.labels[p.index];
+            const value = chart.data.datasets[p.datasetIndex].data[p.index];
+            if (hoverInfo) hoverInfo.innerText = `${label} — ${formatUSD(value)}`;
+          } else {
+            if (hoverInfo) hoverInfo.innerText = '';
+          }
+        });
+        canvas.addEventListener('mouseleave', () => {
+          const hoverInfo = document.getElementById('hoverInfo');
+          if (hoverInfo) hoverInfo.innerText = '';
+        });
+      } catch (e) {
+        // ignore if Chart.js internals differ
+        console.warn('hover binding failed', e);
+      }
     } else {
       chart.data.labels = j.labels;
       chart.data.datasets[0].data = j.values;
@@ -112,10 +141,44 @@ setTargetBtn.addEventListener('click', async ()=>{
 });
 
 // loop
-fetchHistoryAndRender();
-fetchPrice();
-setInterval(fetchPrice, 5000);
-setInterval(fetchHistoryAndRender, 5000);
+// run initial loads in safe guards so one failure doesn't stop the other
+try {
+  fetchHistoryAndRender();
+} catch (e) {
+  showError('Error loading history: ' + (e && e.message ? e.message : e));
+}
+try {
+  fetchPrice();
+} catch (e) {
+  showError('Error loading price: ' + (e && e.message ? e.message : e));
+}
+setInterval(() => {
+  try { fetchPrice(); } catch (e) { showError(e); }
+}, 5000);
+setInterval(() => {
+  try { fetchHistoryAndRender(); } catch (e) { showError(e); }
+}, 5000);
+
+// when the period is changed, reload history (e.g., user selects 1 mês)
+if (periodSelect) {
+  periodSelect.addEventListener('change', ()=>{
+    fetchHistoryAndRender(periodSelect.value);
+  });
+}
+
+if (viewSelect) {
+  viewSelect.addEventListener('change', ()=>{
+    // recreate chart with new view
+    fetchHistoryAndRender();
+  });
+}
+
+if (intervalSelect) {
+  intervalSelect.addEventListener('change', ()=>{
+    // only reload if in candles view
+    if (viewSelect && viewSelect.value === 'candles') fetchHistoryAndRender();
+  });
+}
 
 // try to warm up voices
 if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
